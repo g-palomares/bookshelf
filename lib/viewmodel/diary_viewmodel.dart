@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../models/livro_log.dart';
 import '../models/review.dart';
 import '../repositories/livro_repository_mock.dart';
@@ -17,10 +18,9 @@ class DiaryViewModel extends ChangeNotifier {
   final ReviewRepository _reviewRepository;
 
   DiaryViewModel({
-    required BookRepository bookRepository,
+    required this._bookRepository,
     required ReviewRepository reviewRepository,
-  })  : _bookRepository = bookRepository,
-        _reviewRepository = reviewRepository;
+  }) : _reviewRepository = reviewRepository;
 
   bool isLoading = false;
   String? errorMessage;
@@ -35,12 +35,15 @@ class DiaryViewModel extends ChangeNotifier {
         entries = [];
       } else {
         final reviews = await _reviewRepository.getReviewsByUser(userId);
-        entries = await Future.wait(reviews.map((r) async {
-          final book = await _bookRepository.getBookById(r.livroId);
-          return DiaryEntry(review: r, book: book);
-        }));
+        entries = await Future.wait(
+          reviews.map((r) async {
+            final book = await _bookRepository.getBookById(r.livroId);
+            return DiaryEntry(review: r, book: book);
+          }),
+        );
       }
-    } catch (_) {
+    } catch (e) {
+      debugPrint('Erro no feed: $e');
       errorMessage = 'Nao foi possivel carregar o diario.';
     } finally {
       isLoading = false;
@@ -58,5 +61,12 @@ class DiaryViewModel extends ChangeNotifier {
       errorMessage = 'Nao foi possivel remover a avaliacao.';
       await load(userId);
     }
+  }
+
+  void reset() {
+    entries = [];
+    errorMessage = null;
+    isLoading = false;
+    notifyListeners();
   }
 }

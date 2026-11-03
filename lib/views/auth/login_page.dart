@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import '../../viewsmodel/auth_viewmodel.dart';
+
+import '../../viewmodel/auth_viewmodel.dart';
 import '../../widgets/custom_text_field.dart';
 import '../main_navigation.dart';
 import 'register_page.dart';
@@ -14,8 +15,8 @@ class LoginPage extends StatefulWidget {
 
 class _LoginPageState extends State<LoginPage> {
   final _formKey = GlobalKey<FormState>();
-  final _emailController = TextEditingController(text: 'willy@teste.com');
-  final _passwordController = TextEditingController(text: '123456');
+  final _emailController = TextEditingController();
+  final _passwordController = TextEditingController();
 
   @override
   void dispose() {
@@ -27,13 +28,12 @@ class _LoginPageState extends State<LoginPage> {
   Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) return;
     final authVM = context.read<AuthViewModel>();
-    final success =
-    await authVM.login(_emailController.text, _passwordController.text);
-    if (!mounted) return;
-    if (success) {
-      Navigator.of(context).pushReplacement(
-        MaterialPageRoute(builder: (_) => const MainNavigation()),
-      );
+    final success = await authVM.login(
+      _emailController.text,
+      _passwordController.text,
+    );
+    if (!mounted) {
+      return;
     } else if (authVM.errorMessage != null) {
       ScaffoldMessenger.of(context)
           .showSnackBar(SnackBar(content: Text(authVM.errorMessage!)));
@@ -66,8 +66,9 @@ class _LoginPageState extends State<LoginPage> {
                     label: 'E-mail',
                     keyboardType: TextInputType.emailAddress,
                     prefixIcon: Icons.email_outlined,
-                    validator: (v) =>
-                    (v == null || v.trim().isEmpty) ? 'Informe seu e-mail.' : null,
+                    validator: (v) => (v == null || v.trim().isEmpty)
+                        ? 'Informe seu e-mail.'
+                        : null,
                   ),
                   const SizedBox(height: 16),
                   CustomTextField(
@@ -76,17 +77,20 @@ class _LoginPageState extends State<LoginPage> {
                     obscureText: true,
                     prefixIcon: Icons.lock_outline,
                     validator: (v) =>
-                    (v == null || v.isEmpty) ? 'Informe sua senha.' : null,
+                        (v == null || v.isEmpty) ? 'Informe sua senha.' : null,
                   ),
                   const SizedBox(height: 24),
                   ElevatedButton(
                     onPressed: authVM.isLoading ? null : _submit,
                     child: authVM.isLoading
                         ? const SizedBox(
-                        height: 20,
-                        width: 20,
-                        child: CircularProgressIndicator(
-                            strokeWidth: 2, color: Colors.white))
+                            height: 20,
+                            width: 20,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              color: Colors.white,
+                            ),
+                          )
                         : const Text('Entrar'),
                   ),
                   const SizedBox(height: 12),
@@ -105,6 +109,3 @@ class _LoginPageState extends State<LoginPage> {
     );
   }
 }
-
-
-

@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import '../../viewsmodel/auth_viewmodel.dart';
-import '../../viewsmodel/profile_viewmodel.dart';
+
+import '../../viewmodel/auth_viewmodel.dart';
+import '../../viewmodel/profile_viewmodel.dart';
 import '../../widgets/custom_text_field.dart';
-import '../auth/login_page.dart';
 
 class ProfilePage extends StatefulWidget {
   const ProfilePage({super.key});
@@ -39,18 +39,27 @@ class _ProfilePageState extends State<ProfilePage> {
     super.dispose();
   }
 
-  void _save() {
+  Future<void> _save() async {
     if (!_formKey.currentState!.validate()) return;
     final authVM = context.read<AuthViewModel>();
     final current = authVM.currentUser!;
-    authVM.updateProfile(current.copyWith(
-      name: _nameController.text.trim(),
-      username: _usernameController.text.trim(),
-      bio: _bioController.text.trim(),
-    ));
-    setState(() => _editing = false);
-    ScaffoldMessenger.of(context)
-        .showSnackBar(const SnackBar(content: Text('Perfil atualizado com sucesso!')));
+    final ok = await authVM.updateProfile(
+      current.copyWith(
+        nome: _nameController.text.trim(),
+        username: _usernameController.text.trim(),
+        bio: _bioController.text.trim(),
+      ),
+    );
+    if (!mounted) return;
+    if (ok) {
+      setState(() => _editing = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Perfil atualizado com sucesso!')),
+      );
+    } else if (authVM.profileError != null) {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(authVM.profileError!)));
+    }
   }
 
   @override
@@ -80,7 +89,8 @@ class _ProfilePageState extends State<ProfilePage> {
                 radius: 44,
                 backgroundColor: const Color(0xFF1D3557),
                 child: Text(
-                  (user?.nome.isNotEmpty == true ? user!.nome[0] : '?').toUpperCase(),
+                  (user?.nome.isNotEmpty == true ? user!.nome[0] : '?')
+                      .toUpperCase(),
                   style: const TextStyle(fontSize: 32, color: Colors.white),
                 ),
               ),
@@ -88,42 +98,65 @@ class _ProfilePageState extends State<ProfilePage> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                 children: [
-                  _StatColumn(label: 'Livros lidos', value: '${profileVM.totalLivrosLidos}'),
-                  _StatColumn(label: 'Nota media', value: profileVM.mediaNotas.toStringAsFixed(1)),
+                  _StatColumn(
+                    label: 'Livros lidos',
+                    value: '${profileVM.totalLivrosLidos}',
+                  ),
+                  _StatColumn(
+                    label: 'Nota media',
+                    value: profileVM.mediaNotas.toStringAsFixed(1),
+                  ),
                 ],
               ),
               const SizedBox(height: 24),
               CustomTextField(
                 controller: _nameController,
                 label: 'Nome',
-                validator: (v) => (v == null || v.trim().isEmpty) ? 'Informe seu nome.' : null,
+
+                validator: (v) => (v == null || v.trim().isEmpty)
+                    ? 'Informe seu nome.'
+                    : null,
               ),
               const SizedBox(height: 16),
               CustomTextField(
                 controller: _usernameController,
                 label: 'Usuario',
                 validator: (v) {
-                  if (v == null || v.trim().isEmpty) return 'Informe um nome de usuario.';
+                  if (v == null || v.trim().isEmpty)
+                    return 'Informe um nome de usuario.';
                   final regex = RegExp(r'^[a-zA-Z0-9_]{3,20}$');
-                  if (!regex.hasMatch(v.trim())) return 'Use de 3 a 20 letras, numeros ou "_".';
+                  if (!regex.hasMatch(v.trim()))
+                    return 'Use de 3 a 20 letras, numeros ou "_".';
                   return null;
                 },
               ),
               const SizedBox(height: 16),
-              CustomTextField(controller: _bioController, label: 'Bio', maxLines: 3),
+              CustomTextField(
+                controller: _bioController,
+                label: 'Bio',
+                maxLines: 3,
+              ),
               const SizedBox(height: 24),
               if (_editing)
-                ElevatedButton(onPressed: _save, child: const Text('Salvar alteracoes')),
+                ElevatedButton(
+                  onPressed: authVM.isSavingProfile ? null : _save,
+                  child: authVM.isSavingProfile
+                      ? const SizedBox(
+                          height: 20,
+                          width: 20,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: Colors.white,
+                          ),
+                        )
+                      : const Text('Salvar alteracoes'),
+                ),
               const SizedBox(height: 12),
               OutlinedButton.icon(
                 icon: const Icon(Icons.logout),
                 label: const Text('Sair'),
                 onPressed: () {
                   authVM.logout();
-                  Navigator.of(context).pushAndRemoveUntil(
-                    MaterialPageRoute(builder: (_) => const LoginPage()),
-                        (route) => false,
-                  );
                 },
               ),
             ],
@@ -143,7 +176,10 @@ class _StatColumn extends StatelessWidget {
   Widget build(BuildContext context) {
     return Column(
       children: [
-        Text(value, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
+        Text(
+          value,
+          style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
+        ),
         Text(label, style: const TextStyle(color: Colors.grey, fontSize: 12)),
       ],
     );

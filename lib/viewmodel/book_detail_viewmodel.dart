@@ -36,7 +36,8 @@ class BookDetailViewModel extends ChangeNotifier {
       } else {
         reviews = await _reviewRepository.getReviewsByBook(bookId);
       }
-    } catch (_) {
+    } catch (e) {
+      debugPrint('Erro no feed: $e');
       errorMessage = 'Erro ao carregar o livro.';
     } finally {
       isLoading = false;

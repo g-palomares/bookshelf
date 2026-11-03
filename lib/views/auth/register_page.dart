@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import '../../viewsmodel/auth_viewmodel.dart';
+
+import '../../viewmodel/auth_viewmodel.dart';
 import '../../widgets/custom_text_field.dart';
-import '../main_navigation.dart';
 
 class RegisterPage extends StatefulWidget {
   const RegisterPage({super.key});
@@ -40,10 +40,7 @@ class _RegisterPageState extends State<RegisterPage> {
     );
     if (!mounted) return;
     if (success) {
-      Navigator.of(context).pushAndRemoveUntil(
-        MaterialPageRoute(builder: (_) => const MainNavigation()),
-            (route) => false,
-      );
+      Navigator.of(context).popUntil((route) => route.isFirst);
     } else if (authVM.errorMessage != null) {
       ScaffoldMessenger.of(context)
           .showSnackBar(SnackBar(content: Text(authVM.errorMessage!)));
@@ -68,7 +65,8 @@ class _RegisterPageState extends State<RegisterPage> {
                   label: 'Nome completo',
                   prefixIcon: Icons.person_outline,
                   validator: (v) {
-                    if (v == null || v.trim().isEmpty) return 'Informe seu nome.';
+                    if (v == null || v.trim().isEmpty)
+                      return 'Informe seu nome.';
                     if (v.trim().length < 2) return 'Nome muito curto.';
                     return null;
                   },
@@ -96,7 +94,8 @@ class _RegisterPageState extends State<RegisterPage> {
                   keyboardType: TextInputType.emailAddress,
                   prefixIcon: Icons.email_outlined,
                   validator: (v) {
-                    if (v == null || v.trim().isEmpty) return 'Informe seu e-mail.';
+                    if (v == null || v.trim().isEmpty)
+                      return 'Informe seu e-mail.';
                     final regex = RegExp(r'^[\w\.\-]+@[\w\-]+\.[a-zA-Z]{2,}$');
                     if (!regex.hasMatch(v.trim())) return 'E-mail invalido.';
                     return null;
@@ -110,7 +109,8 @@ class _RegisterPageState extends State<RegisterPage> {
                   prefixIcon: Icons.lock_outline,
                   validator: (v) {
                     if (v == null || v.isEmpty) return 'Informe uma senha.';
-                    if (v.length < 6) return 'A senha deve ter ao menos 6 caracteres.';
+                    if (v.length < 6)
+                      return 'A senha deve ter ao menos 6 caracteres.';
                     return null;
                   },
                 ),
@@ -121,7 +121,8 @@ class _RegisterPageState extends State<RegisterPage> {
                   obscureText: true,
                   prefixIcon: Icons.lock_outline,
                   validator: (v) {
-                    if (v != _passwordController.text) return 'As senhas nao coincidem.';
+                    if (v != _passwordController.text)
+                      return 'As senhas nao coincidem.';
                     return null;
                   },
                 ),
@@ -130,9 +131,13 @@ class _RegisterPageState extends State<RegisterPage> {
                   onPressed: authVM.isLoading ? null : _submit,
                   child: authVM.isLoading
                       ? const SizedBox(
-                      height: 20,
-                      width: 20,
-                      child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
+                          height: 20,
+                          width: 20,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: Colors.white,
+                          ),
+                        )
                       : const Text('Cadastrar'),
                 ),
               ],

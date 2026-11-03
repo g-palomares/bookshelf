@@ -1,18 +1,45 @@
 import 'package:flutter/material.dart';
+
 import '../models/livro_log.dart';
 
-/// Capa "sintetica" gerada a partir do titulo do livro (cor + iniciais/titulo).
-/// Na Parte 2, este widget pode ser adaptado para exibir uma imagem real
-/// (Image.network / Image.asset) assim que houver uma URL/arquivo de capa.
 class BookCover extends StatelessWidget {
   final LivroLog book;
   final double width;
   final double height;
 
-  const BookCover({super.key, required this.book, this.width = 90, this.height = 130});
+  const BookCover({
+    super.key,
+    required this.book,
+    this.width = 90,
+    this.height = 130,
+  });
 
   @override
   Widget build(BuildContext context) {
+    final fallback = _syntheticCover();
+    final url = book.coverUrl;
+    if (url == null) return fallback;
+    return Container(
+      width: width,
+      height: height,
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(8),
+        boxShadow: const [
+          BoxShadow(color: Colors.black26, blurRadius: 4, offset: Offset(0, 2)),
+        ],
+      ),
+      child: Image.network(
+        url,
+        fit: BoxFit.cover,
+        errorBuilder: (_, _, _) => fallback,
+        loadingBuilder: (_, child, progress) =>
+            progress == null ? child : fallback,
+      ),
+    );
+  }
+
+  Widget _syntheticCover() {
     final colors = _colorsFromTitle(book.titulo);
     return Container(
       width: width,

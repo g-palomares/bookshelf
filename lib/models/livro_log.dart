@@ -1,4 +1,3 @@
-
 class LivroLog {
   final String id;
   final String autor;
@@ -6,9 +5,15 @@ class LivroLog {
   final int ano;
   final String genero;
   final String sinopse;
+  final String? coverUrl;
 
-
-
-  LivroLog({required this.id, required this.autor, required this.titulo, required this.sinopse, required this.ano, required this.genero});
+  LivroLog({
+    required this.id,
+    required this.autor,
+    required this.titulo,
+    required this.sinopse,
+    required this.ano,
+    required this.genero,
+    this.coverUrl,
+  });
 }
-

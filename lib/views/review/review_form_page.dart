@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+
 import '../../models/review.dart';
-import '../../viewsmodel/auth_viewmodel.dart';
-import '../../viewsmodel/review_form_ciewmodel.dart';
+import '../../viewmodel/auth_viewmodel.dart';
+import '../../viewmodel/review_form_viewmodel.dart';
 import '../../widgets/star_rating.dart';
 
 class ReviewFormPage extends StatefulWidget {
@@ -25,7 +26,9 @@ class _ReviewFormPageState extends State<ReviewFormPage> {
     if (widget.existingReview != null) {
       _textController.text = widget.existingReview!.text;
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        context.read<ReviewFormViewModel>().loadExisting(widget.existingReview!);
+        context.read<ReviewFormViewModel>().loadExisting(
+          widget.existingReview!,
+        );
       });
     }
   }
@@ -59,7 +62,8 @@ class _ReviewFormPageState extends State<ReviewFormPage> {
     if (success) {
       Navigator.of(context).pop();
     } else if (vm.errorMessage != null) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(vm.errorMessage!)));
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(vm.errorMessage!)));
     }
   }
 
@@ -68,7 +72,9 @@ class _ReviewFormPageState extends State<ReviewFormPage> {
     final vm = context.watch<ReviewFormViewModel>();
     return Scaffold(
       appBar: AppBar(
-        title: Text(widget.existingReview == null ? 'Nova avaliacao' : 'Editar avaliacao'),
+        title: Text(
+          widget.existingReview == null ? 'Nova avaliacao' : 'Editar avaliacao',
+        ),
       ),
       body: SafeArea(
         child: SingleChildScrollView(
@@ -78,10 +84,17 @@ class _ReviewFormPageState extends State<ReviewFormPage> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const Text('Sua nota', style: TextStyle(fontWeight: FontWeight.bold)),
+                const Text(
+                  'Sua nota',
+                  style: TextStyle(fontWeight: FontWeight.bold),
+                ),
                 const SizedBox(height: 8),
                 Center(
-                  child: StarRating(rating: vm.rating, size: 40, onChanged: vm.setRating),
+                  child: StarRating(
+                    rating: vm.rating,
+                    size: 40,
+                    onChanged: vm.setRating,
+                  ),
                 ),
                 if (vm.rating <= 0)
                   const Padding(
@@ -114,7 +127,8 @@ class _ReviewFormPageState extends State<ReviewFormPage> {
                   contentPadding: EdgeInsets.zero,
                   title: const Text('Data da leitura'),
                   subtitle: Text(
-                      '${vm.date.day.toString().padLeft(2, '0')}/${vm.date.month.toString().padLeft(2, '0')}/${vm.date.year}'),
+                    '${vm.date.day.toString().padLeft(2, '0')}/${vm.date.month.toString().padLeft(2, '0')}/${vm.date.year}',
+                  ),
                   trailing: const Icon(Icons.calendar_today_outlined),
                   onTap: () => _pickDate(vm),
                 ),
@@ -132,16 +146,23 @@ class _ReviewFormPageState extends State<ReviewFormPage> {
                 ),
                 const SizedBox(height: 16),
                 if (vm.errorMessage != null) ...[
-                  Text(vm.errorMessage!, style: const TextStyle(color: Colors.red)),
+                  Text(
+                    vm.errorMessage!,
+                    style: const TextStyle(color: Colors.red),
+                  ),
                   const SizedBox(height: 8),
                 ],
                 ElevatedButton(
                   onPressed: vm.isSaving ? null : () => _submit(vm),
                   child: vm.isSaving
                       ? const SizedBox(
-                      height: 20,
-                      width: 20,
-                      child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
+                          height: 20,
+                          width: 20,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: Colors.white,
+                          ),
+                        )
                       : const Text('Salvar avaliacao'),
                 ),
               ],
@@ -152,4 +173,3 @@ class _ReviewFormPageState extends State<ReviewFormPage> {
     );
   }
 }
-

@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+
 import '../../models/review.dart';
 import '../../repositories/livro_repository_mock.dart';
 import '../../repositories/review_repository.dart';
-import '../../viewsmodel/auth_viewmodel.dart';
-import '../../viewsmodel/book_detail_viewmodel.dart';
-import '../../viewsmodel/review_form_ciewmodel.dart';
+import '../../viewmodel/auth_viewmodel.dart';
+import '../../viewmodel/book_detail_viewmodel.dart';
+import '../../viewmodel/review_form_viewmodel.dart';
 import '../../widgets/book_cover.dart';
 import '../../widgets/star_rating.dart';
 import '../review/review_form_page.dart';
@@ -90,17 +91,23 @@ class _BookDetailView extends StatelessWidget {
             children: [
               StarRating(rating: vm.averageRating, size: 22),
               const SizedBox(width: 8),
-              Text(vm.reviews.isEmpty
-                  ? 'Sem avaliacoes'
-                  : '${vm.averageRating.toStringAsFixed(1)} (${vm.reviews.length})'),
+              Text(
+                vm.reviews.isEmpty
+                    ? 'Sem avaliacoes'
+                    : '${vm.averageRating.toStringAsFixed(1)} (${vm.reviews.length})',
+              ),
             ],
           ),
           const SizedBox(height: 16),
           Text(book.sinopse),
           const SizedBox(height: 24),
           ElevatedButton.icon(
-            icon: Icon(mine == null ? Icons.rate_review_outlined : Icons.edit_outlined),
-            label: Text(mine == null ? 'Avaliar este livro' : 'Editar minha avaliacao'),
+            icon: Icon(
+              mine == null ? Icons.rate_review_outlined : Icons.edit_outlined,
+            ),
+            label: Text(
+              mine == null ? 'Avaliar este livro' : 'Editar minha avaliacao',
+            ),
             onPressed: () => _openReviewForm(context, mine),
           ),
           const SizedBox(height: 24),
@@ -110,14 +117,16 @@ class _BookDetailView extends StatelessWidget {
             const Text('Ninguem avaliou este livro ainda.')
           else
             ...vm.reviews.map(
-                  (r) => Card(
+              (r) => Card(
                 margin: const EdgeInsets.only(bottom: 8),
                 child: ListTile(
                   title: StarRating(rating: r.rating, size: 16),
                   subtitle: r.text.isEmpty
                       ? null
                       : Text(r.contemSpoiler ? 'Contem spoilers' : r.text),
-                  trailing: r.relido ? const Icon(Icons.replay, size: 18) : null,
+                  trailing: r.relido
+                      ? const Icon(Icons.replay, size: 18)
+                      : null,
                 ),
               ),
             ),

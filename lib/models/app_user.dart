@@ -13,13 +13,31 @@ class AppUser {
     this.bio = '',
   });
 
-  AppUser copyWith({String? name, String? username, String? bio}) {
+  AppUser copyWith({String? nome, String? username, String? bio}) {
     return AppUser(
       id: id,
-      nome: nome ?? nome,
+      nome: nome ?? this.nome,
       username: username ?? this.username,
       email: email,
       bio: bio ?? this.bio,
+    );
+  }
+
+  Map<String, dynamic> toMap() => {
+    'nome': nome,
+    'username': username,
+    'usernameLower': username.trim().toLowerCase(),
+    'email': email,
+    'bio': bio,
+  };
+
+  factory AppUser.fromMap(String id, Map<String, dynamic> map) {
+    return AppUser(
+      id: id,
+      nome: (map['nome'] as String?) ?? '',
+      username: (map['username'] as String?) ?? '',
+      email: (map['email'] as String?) ?? '',
+      bio: (map['bio'] as String?) ?? '',
     );
   }
 }

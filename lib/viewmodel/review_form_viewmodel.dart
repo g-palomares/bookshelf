@@ -1,13 +1,12 @@
 import 'package:flutter/material.dart';
+
 import '../models/review.dart';
 import '../repositories/review_repository.dart';
-
 
 class ReviewFormViewModel extends ChangeNotifier {
   final ReviewRepository _reviewRepository;
 
-  ReviewFormViewModel({required ReviewRepository reviewRepository})
-      : _reviewRepository = reviewRepository;
+  ReviewFormViewModel({required this._reviewRepository});
 
   bool isSaving = false;
   String? errorMessage;
@@ -72,27 +71,31 @@ class ReviewFormViewModel extends ChangeNotifier {
     notifyListeners();
     try {
       if (existingId == null) {
-        await _reviewRepository.addReview(Review(
-          id: '',
-          livroId: bookId,
-          userId: userId,
-          rating: rating,
-          text: text.trim(),
-          date: date,
-          relido: relido,
-          contemSpoiler: contemSpoiler,
-        ));
+        await _reviewRepository.addReview(
+          Review(
+            id: '',
+            livroId: bookId,
+            userId: userId,
+            rating: rating,
+            text: text.trim(),
+            date: date,
+            relido: relido,
+            contemSpoiler: contemSpoiler,
+          ),
+        );
       } else {
-        await _reviewRepository.updateReview(Review(
-          id: existingId,
-          livroId: bookId,
-          userId: userId,
-          rating: rating,
-          text: text.trim(),
-          date: date,
-          relido: relido,
-          contemSpoiler: contemSpoiler,
-        ));
+        await _reviewRepository.updateReview(
+          Review(
+            id: existingId,
+            livroId: bookId,
+            userId: userId,
+            rating: rating,
+            text: text.trim(),
+            date: date,
+            relido: relido,
+            contemSpoiler: contemSpoiler,
+          ),
+        );
       }
       return true;
     } catch (_) {

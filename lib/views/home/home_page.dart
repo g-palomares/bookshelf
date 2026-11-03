@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../../viewsmodel/auth_viewmodel.dart';
-import '../../viewsmodel/home_viewmodel.dart';
+import '../../viewmodel/auth_viewmodel.dart';
+import '../../viewmodel/home_viewmodel.dart';
 import '../../widgets/book_cover.dart';
 import '../book/book_detail_page.dart';
 
@@ -83,11 +83,8 @@ class _HomePageState extends State<HomePage> {
                     )
                   else
                     ...homeVM.recentActivity.take(5).map((review) {
-                      final matches = homeVM.featuredBooks.where(
-                        (b) => b.id == review.livroId,
-                      );
-                      if (matches.isEmpty) return const SizedBox.shrink();
-                      final book = matches.first;
+                      final book = homeVM.recentBooks[review.livroId];
+                      if (book == null) return const SizedBox.shrink();
                       return ListTile(
                         contentPadding: EdgeInsets.zero,
                         leading: BookCover(book: book, width: 40, height: 60),

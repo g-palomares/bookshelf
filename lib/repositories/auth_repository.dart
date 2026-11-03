@@ -1,20 +1,33 @@
+import 'dart:async';
+
 import '../models/app_user.dart';
 
 class AuthException implements Exception {
   final String message;
   AuthException(this.message);
+
+  @override
+  String toString() => message;
 }
 
 abstract class AuthRepository {
+  Stream<AppUser?> authStateChanges();
+
   Future<AppUser> login(String email, String password);
+
   Future<AppUser> register({
     required String nome,
     required String username,
     required String email,
     required String password,
   });
-}
 
+  Future<void> logout();
+
+  Future<AppUser> updateProfile(AppUser user);
+
+  Future<void> sendPasswordResetEmail(String email);
+}
 
 class InMemoryAuthRepository implements AuthRepository {
   static final List<Map<String, String>> _credentials = [
@@ -33,6 +46,21 @@ class InMemoryAuthRepository implements AuthRepository {
 
   static int _counter = 1;
 
+  final StreamController<AppUser?> _controller =
+      StreamController<AppUser?>.broadcast();
+  AppUser? _current;
+
+  void _setCurrent(AppUser? user) {
+    _current = user;
+    _controller.add(user);
+  }
+
+  @override
+  Stream<AppUser?> authStateChanges() async* {
+    yield _current;
+    yield* _controller.stream;
+  }
+
   @override
   Future<AppUser> login(String email, String password) async {
     await Future.delayed(const Duration(milliseconds: 300));
@@ -44,7 +72,9 @@ class InMemoryAuthRepository implements AuthRepository {
     if (cred.first['password'] != password) {
       throw AuthException('Senha incorreta.');
     }
-    return _users.firstWhere((u) => u.id == cred.first['userId']);
+    final user = _users.firstWhere((u) => u.id == cred.first['userId']);
+    _setCurrent(user);
+    return user;
   }
 
   @override
@@ -60,8 +90,9 @@ class InMemoryAuthRepository implements AuthRepository {
     if (emailExists) {
       throw AuthException('Ja existe uma conta com este e-mail.');
     }
-    final usernameExists =
-    _users.any((u) => u.username.toLowerCase() == username.trim().toLowerCase());
+    final usernameExists = _users.any(
+      (u) => u.username.toLowerCase() == username.trim().toLowerCase(),
+    );
     if (usernameExists) {
       throw AuthException('Este nome de usuario ja esta em uso.');
     }
@@ -74,7 +105,42 @@ class InMemoryAuthRepository implements AuthRepository {
       email: normalizedEmail,
     );
     _users.add(user);
-    _credentials.add({'email': normalizedEmail, 'password': password, 'userId': id});
+    _credentials.add({
+      'email': normalizedEmail,
+      'password': password,
+      'userId': id,
+    });
+    _setCurrent(user);
     return user;
+  }
+
+  @override
+  Future<void> logout() async {
+    _setCurrent(null);
+  }
+
+  @override
+  Future<AppUser> updateProfile(AppUser user) async {
+    await Future.delayed(const Duration(milliseconds: 200));
+    final usernameTaken = _users.any(
+      (u) =>
+          u.id != user.id &&
+          u.username.toLowerCase() == user.username.trim().toLowerCase(),
+    );
+    if (usernameTaken) {
+      throw AuthException('Este nome de usuario ja esta em uso.');
+    }
+    final index = _users.indexWhere((u) => u.id == user.id);
+    if (index == -1) {
+      throw AuthException('Usuario nao encontrado.');
+    }
+    _users[index] = user;
+    if (_current?.id == user.id) _setCurrent(user);
+    return user;
+  }
+
+  @override
+  Future<void> sendPasswordResetEmail(String email) async {
+    await Future.delayed(const Duration(milliseconds: 300));
   }
 }

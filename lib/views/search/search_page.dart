@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import '../../viewsmodel/search_viewmodel.dart';
+
+import '../../viewmodel/search_viewmodel.dart';
 import '../../widgets/book_cover.dart';
 import '../book/book_detail_page.dart';
 
@@ -51,24 +52,29 @@ class _SearchPageState extends State<SearchPage> {
           : searchVM.results.isEmpty
           ? const Center(child: Text('Nenhum livro encontrado.'))
           : ListView.builder(
-        padding: const EdgeInsets.all(16),
-        itemCount: searchVM.results.length,
-        itemBuilder: (context, index) {
-          final book = searchVM.results[index];
-          return Card(
-            margin: const EdgeInsets.only(bottom: 12),
-            child: ListTile(
-              leading: BookCover(book: book, width: 48, height: 68),
-              title: Text(book.titulo),
-              subtitle: Text('${book.autor} \u2022 ${book.ano}'),
-              trailing: Text(book.genero, style: const TextStyle(fontSize: 12)),
-              onTap: () => Navigator.of(context).push(
-                MaterialPageRoute(builder: (_) => BookDetailPage(bookId: book.id)),
-              ),
+              padding: const EdgeInsets.all(16),
+              itemCount: searchVM.results.length,
+              itemBuilder: (context, index) {
+                final book = searchVM.results[index];
+                return Card(
+                  margin: const EdgeInsets.only(bottom: 12),
+                  child: ListTile(
+                    leading: BookCover(book: book, width: 48, height: 68),
+                    title: Text(book.titulo),
+                    subtitle: Text('${book.autor} \u2022 ${book.ano}'),
+                    trailing: Text(
+                      book.genero,
+                      style: const TextStyle(fontSize: 12),
+                    ),
+                    onTap: () => Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (_) => BookDetailPage(bookId: book.id),
+                      ),
+                    ),
+                  ),
+                );
+              },
             ),
-          );
-        },
-      ),
     );
   }
 }

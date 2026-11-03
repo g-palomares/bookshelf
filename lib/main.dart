@@ -1,18 +1,29 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import 'Theme/app_theme.dart';
+import 'theme/app_theme.dart';
 import 'repositories/auth_repository.dart';
 import 'repositories/livro_repository_mock.dart';
 import 'repositories/review_repository.dart';
-import 'viewsmodel/auth_viewmodel.dart';
-import 'viewsmodel/diary_viewmodel.dart';
-import 'viewsmodel/home_viewmodel.dart';
-import 'viewsmodel/profile_viewmodel.dart';
-import 'viewsmodel/search_viewmodel.dart';
-import 'views/auth/login_page.dart';
+import 'viewmodel/auth_viewmodel.dart';
+import 'viewmodel/diary_viewmodel.dart';
+import 'viewmodel/home_viewmodel.dart';
+import 'viewmodel/profile_viewmodel.dart';
+import 'viewmodel/search_viewmodel.dart';
 
-void main() {
+import 'views/auth/auth_gate.dart';
+
+import 'repositories/open_library_book_repository.dart';
+
+import 'package:firebase_core/firebase_core.dart';
+
+import 'repositories/firestore_review_repository.dart';
+import 'repositories/firebase_auth_repository.dart';
+import 'firebase_options.dart';
+
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
   runApp(const MyApp());
 }
 
@@ -23,15 +34,11 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MultiProvider(
       providers: [
-        // Repositorios
-        Provider<AuthRepository>(create: (_) => InMemoryAuthRepository()),
+        Provider<AuthRepository>(create: (_) => FirebaseAuthRepository()),
+        Provider<ReviewRepository>(create: (_) => FirestoreReviewRepository()),
+        Provider<BookRepository>(create: (_) => OpenLibraryBookRepository()),
         Provider<BookRepository>(create: (_) => InMemoryBookRepository()),
-        Provider<ReviewRepository>(create: (_) => InMemoryReviewRepository()),
 
-        // ViewModels
-        ChangeNotifierProvider<AuthViewModel>(
-          create: (c) => AuthViewModel(authRepository: c.read<AuthRepository>()),
-        ),
         ChangeNotifierProvider<HomeViewModel>(
           create: (c) => HomeViewModel(
             bookRepository: c.read<BookRepository>(),
@@ -39,7 +46,8 @@ class MyApp extends StatelessWidget {
           ),
         ),
         ChangeNotifierProvider<SearchViewModel>(
-          create: (c) => SearchViewModel(bookRepository: c.read<BookRepository>()),
+          create: (c) =>
+              SearchViewModel(bookRepository: c.read<BookRepository>()),
         ),
         ChangeNotifierProvider<DiaryViewModel>(
           create: (c) => DiaryViewModel(
@@ -48,14 +56,26 @@ class MyApp extends StatelessWidget {
           ),
         ),
         ChangeNotifierProvider<ProfileViewModel>(
-          create: (c) => ProfileViewModel(reviewRepository: c.read<ReviewRepository>()),
+          create: (c) =>
+              ProfileViewModel(reviewRepository: c.read<ReviewRepository>()),
+        ),
+        ChangeNotifierProvider<AuthViewModel>(
+          lazy: false,
+          create: (c) => AuthViewModel(
+            authRepository: c.read<AuthRepository>(),
+            onSignedOut: () {
+              c.read<HomeViewModel>().reset();
+              c.read<DiaryViewModel>().reset();
+              c.read<ProfileViewModel>().reset();
+            },
+          ),
         ),
       ],
       child: MaterialApp(
         title: 'Bookshelf',
         debugShowCheckedModeBanner: false,
         theme: AppTheme.light(),
-        home: const LoginPage(),
+        home: const AuthGate(),
       ),
     );
   }
