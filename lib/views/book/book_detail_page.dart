@@ -79,7 +79,7 @@ class _BookDetailView extends StatelessWidget {
           ),
           const SizedBox(height: 4),
           Text(
-            '${book.autor} \u2022 ${book.ano}',
+            (book.autorEAno),
             textAlign: TextAlign.center,
             style: const TextStyle(color: Colors.grey),
           ),

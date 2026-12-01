@@ -7,6 +7,8 @@ class LivroLog {
   final String sinopse;
   final String? coverUrl;
 
+  String get autorEAno => ano > 0 ? '$autor \u2022 $ano' : autor;
+
   LivroLog({
     required this.id,
     required this.autor,

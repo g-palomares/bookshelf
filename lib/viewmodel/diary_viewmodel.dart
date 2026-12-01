@@ -5,7 +5,6 @@ import '../models/review.dart';
 import '../repositories/livro_repository_mock.dart';
 import '../repositories/review_repository.dart';
 
-/// Uma linha do diario: a avaliacao + o livro avaliado.
 class DiaryEntry {
   final Review review;
   final LivroLog? book;
@@ -37,7 +36,12 @@ class DiaryViewModel extends ChangeNotifier {
         final reviews = await _reviewRepository.getReviewsByUser(userId);
         entries = await Future.wait(
           reviews.map((r) async {
-            final book = await _bookRepository.getBookById(r.livroId);
+            LivroLog? book;
+            try {
+              book = await _bookRepository.getBookById(r.livroId);
+            } catch (e) {
+              debugPrint('Erro ao carregar livro ${r.livroId}: $e');
+            }
             return DiaryEntry(review: r, book: book);
           }),
         );
@@ -52,7 +56,6 @@ class DiaryViewModel extends ChangeNotifier {
   }
 
   Future<void> removeEntry(String reviewId, String userId) async {
-    // Remove da lista na hora: o Dismissible exige que o item saia da arvore.
     entries = entries.where((e) => e.review.id != reviewId).toList();
     notifyListeners();
     try {

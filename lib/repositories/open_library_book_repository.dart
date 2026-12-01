@@ -121,18 +121,26 @@ class OpenLibraryBookRepository implements BookRepository {
 
   // ---- interface BookRepository ----
   @override
+  @override
   Future<List<LivroLog>> getAllBooks() async {
     if (_featured != null) return _featured!;
+    var books = await _fetchFeatured(sorted: true);
+    if (books.isEmpty) books = await _fetchFeatured(sorted: false);
+    final result = books.take(12).toList();
+    if (result.isNotEmpty) _featured = result;
+    return result;
+  }
+
+  Future<List<LivroLog>> _fetchFeatured({required bool sorted}) async {
     final json = await _getJson(
       Uri.https(_host, '/search.json', {
         'q': 'subject:fiction',
-        'sort': 'rating',
+        if (sorted) 'sort': 'rating',
         'limit': '30',
         'fields': _fields,
       }),
     );
-    final books = _parseDocs(json ?? const {}, requireCover: true);
-    return _featured = books.take(12).toList();
+    return _parseDocs(json ?? const {}, requireCover: true);
   }
 
   @override

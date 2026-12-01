@@ -61,7 +61,7 @@ class _SearchPageState extends State<SearchPage> {
                   child: ListTile(
                     leading: BookCover(book: book, width: 48, height: 68),
                     title: Text(book.titulo),
-                    subtitle: Text('${book.autor} \u2022 ${book.ano}'),
+                    subtitle: Text(book.autorEAno),
                     trailing: Text(
                       book.genero,
                       style: const TextStyle(fontSize: 12),

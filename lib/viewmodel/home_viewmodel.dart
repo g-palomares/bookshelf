@@ -62,6 +62,7 @@ class HomeViewModel extends ChangeNotifier {
     featuredBooks = [];
     recentActivity = [];
     errorMessage = null;
+    recentBooks = {};
     isLoading = false;
     notifyListeners();
   }

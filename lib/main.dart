@@ -37,7 +37,6 @@ class MyApp extends StatelessWidget {
         Provider<AuthRepository>(create: (_) => FirebaseAuthRepository()),
         Provider<ReviewRepository>(create: (_) => FirestoreReviewRepository()),
         Provider<BookRepository>(create: (_) => OpenLibraryBookRepository()),
-        Provider<BookRepository>(create: (_) => InMemoryBookRepository()),
 
         ChangeNotifierProvider<HomeViewModel>(
           create: (c) => HomeViewModel(
