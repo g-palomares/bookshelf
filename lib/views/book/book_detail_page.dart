@@ -10,6 +10,7 @@ import '../../viewmodel/review_form_viewmodel.dart';
 import '../../widgets/book_cover.dart';
 import '../../widgets/star_rating.dart';
 import '../review/review_form_page.dart';
+import '../../utils/share_review.dart';
 
 class BookDetailPage extends StatelessWidget {
   final String bookId;
@@ -124,8 +125,22 @@ class _BookDetailView extends StatelessWidget {
                   subtitle: r.text.isEmpty
                       ? null
                       : Text(r.contemSpoiler ? 'Contem spoilers' : r.text),
-                  trailing: r.relido
-                      ? const Icon(Icons.replay, size: 18)
+                  trailing: (r.relido || r.userId == userId)
+                      ? Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            if (r.relido) const Icon(Icons.replay, size: 18),
+                            if (r.userId == userId)
+                              IconButton(
+                                tooltip: 'Compartilhar minha avaliação',
+                                icon: const Icon(
+                                  Icons.share_outlined,
+                                  size: 20,
+                                ),
+                                onPressed: () => shareReview(context, r, book),
+                              ),
+                          ],
+                        )
                       : null,
                 ),
               ),

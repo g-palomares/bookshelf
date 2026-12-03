@@ -6,6 +6,7 @@ import '../../viewmodel/diary_viewmodel.dart';
 import '../../widgets/book_cover.dart';
 import '../../widgets/star_rating.dart';
 import '../book/book_detail_page.dart';
+import '../../utils/share_review.dart';
 
 class DiaryPage extends StatefulWidget {
   const DiaryPage({super.key});
@@ -83,6 +84,12 @@ class _DiaryPageState extends State<DiaryPage> {
                               style: const TextStyle(fontSize: 12),
                             ),
                           ],
+                        ),
+                        trailing: IconButton(
+                          tooltip: 'Compartilhar avaliação',
+                          icon: const Icon(Icons.share_outlined),
+                          onPressed: () =>
+                              shareReview(context, entry.review, entry.book!),
                         ),
                         isThreeLine: true,
                         onTap: () => Navigator.of(context).push(

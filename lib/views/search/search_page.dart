@@ -5,6 +5,10 @@ import '../../viewmodel/search_viewmodel.dart';
 import '../../widgets/book_cover.dart';
 import '../book/book_detail_page.dart';
 
+import 'package:flutter/foundation.dart';
+
+import 'scanner_page.dart';
+
 class SearchPage extends StatefulWidget {
   const SearchPage({super.key});
 
@@ -37,14 +41,29 @@ class _SearchPageState extends State<SearchPage> {
         title: TextField(
           controller: _controller,
           onChanged: (value) => context.read<SearchViewModel>().search(value),
-          style: const TextStyle(color: Colors.white),
+          style: const TextStyle(color: Color.fromARGB(255, 0, 0, 0)),
           decoration: const InputDecoration(
             hintText: 'Buscar por titulo, autor ou genero...',
             hintStyle: TextStyle(color: Colors.white70),
             border: InputBorder.none,
           ),
         ),
+        actions: [
+          if (_scannerSupported)
+            IconButton(
+              tooltip: 'Escanear código de barras (ISBN)',
+              icon: const Icon(Icons.qr_code_scanner),
+              onPressed: searchVM.isLookingUpIsbn ? null : _scan,
+            ),
+        ],
+        bottom: searchVM.isLookingUpIsbn
+            ? const PreferredSize(
+                preferredSize: Size.fromHeight(3),
+                child: LinearProgressIndicator(minHeight: 3),
+              )
+            : null,
       ),
+
       body: searchVM.isLoading
           ? const Center(child: CircularProgressIndicator())
           : searchVM.errorMessage != null
@@ -76,5 +95,47 @@ class _SearchPageState extends State<SearchPage> {
               },
             ),
     );
+  }
+
+  bool get _scannerSupported =>
+      !kIsWeb &&
+      (defaultTargetPlatform == TargetPlatform.android ||
+          defaultTargetPlatform == TargetPlatform.iOS);
+
+  Future<void> _scan() async {
+    final isbn = await Navigator.of(context)
+        .push<String>(MaterialPageRoute(builder: (_) => const ScannerPage()));
+    if (isbn == null || !mounted) return;
+    await _openByIsbn(isbn);
+  }
+
+  Future<void> _openByIsbn(String isbn) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final navigator = Navigator.of(context);
+    try {
+      final book = await context.read<SearchViewModel>().findByIsbn(isbn);
+      if (!mounted) return;
+      if (book == null) {
+        messenger.showSnackBar(
+          SnackBar(
+            content: Text('Nenhum livro encontrado para o ISBN $isbn.'),
+            action: SnackBarAction(label: 'Escanear de novo', onPressed: _scan),
+          ),
+        );
+        return;
+      }
+      navigator.push(
+        MaterialPageRoute(builder: (_) => BookDetailPage(bookId: book.id)),
+      );
+    } catch (_) {
+      if (!mounted) return;
+      messenger.showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Não foi possível consultar o livro. Verifique a conexão.',
+          ),
+        ),
+      );
+    }
   }
 }

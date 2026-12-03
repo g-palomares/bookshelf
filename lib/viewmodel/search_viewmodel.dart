@@ -15,6 +15,25 @@ class SearchViewModel extends ChangeNotifier {
 
   int _seq = 0;
 
+  bool isLookingUpIsbn = false;
+
+  Future<LivroLog?> findByIsbn(String isbn) async {
+    isLookingUpIsbn = true;
+    notifyListeners();
+    try {
+      final found = await _bookRepository.searchBooks('isbn:$isbn');
+      return found.isEmpty
+          ? null
+          : found.firstWhere(
+              (b) => b.coverUrl != null,
+              orElse: () => found.first,
+            );
+    } finally {
+      isLookingUpIsbn = false;
+      notifyListeners();
+    }
+  }
+
   Future<void> search(String value) async {
     final seq = ++_seq;
     query = value;
